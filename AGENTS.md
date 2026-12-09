@@ -32,7 +32,7 @@ Vite + React 18 + TypeScript + Tailwind CSS
 
 路由：React Router，必须用 HashRouter（要部署到 GitHub Pages）
 
-数据：zustand + persist，存 localStorage，key 前缀 gz\_
+数据：zustand + persist，存 localStorage，key 前缀 gz_
 
 不许引入新的第三方库
 
