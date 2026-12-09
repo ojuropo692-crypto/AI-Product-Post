@@ -41,6 +41,12 @@ export interface GuaranteeApply {
   closedBy?: string; // 决定人（终止时必存）
   closedAt?: string; // 决定时刻，ISO 字符串（终止时必存）
   approvedAmount?: number; // 银行审批通过金额，单位万元，即开单金额上限
+  contactName: string; // 联系人姓名
+  amount: number; // 申请金额（万元）
+  purpose: string; // 借款用途
+  termMonths: number; // 期望期限（月）
+  attachments: string[]; // 附件文件名（原型不上传，只存名字）
+  everPushedToBank?: boolean; // 是否曾被推送到银行（已撤回时银行可见性依据）
   createdAt: string; // 创建时间，ISO 字符串
   updatedAt: string; // 更新时间，ISO 字符串
 }

@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import {
+  ACTION,
+  STAGE,
   assertOperator,
   canWithdraw,
   guarantorOpinionSubmitted,
@@ -30,6 +32,9 @@ export interface AppState {
   loanRecords: LoanRecord[]
   createApply: (operator: SysUser) => CheckResult
   saveDraft: (applyId: string, operator: SysUser) => CheckResult
+  updateDraft: (applyId: string, operator: SysUser,
+    patch: Partial<Pick<GuaranteeApply,
+      'contactName'|'amount'|'purpose'|'termMonths'|'attachments'>>) => CheckResult
   submit: (applyId: string, operator: SysUser) => CheckResult
   approveByGuarantor: (applyId: string, operator: SysUser, opinion?: string) => CheckResult
   rejectByGuarantor: (applyId: string, operator: SysUser, reason: string) => CheckResult
@@ -224,6 +229,39 @@ export const useAppStore = create<AppState>()(
         return ok()
       },
 
+      updateDraft: (applyId, operator, patch) => {
+        const apply = findApply(get().applies, applyId)
+        if (!apply) return reject('单据不存在')
+        const who = assertOperator(operator, 'enterprise', apply)
+        if (!who.ok) return reject(who.message)
+        if (apply.status !== 'DRAFT' && apply.status !== 'NEED_SUPPLEMENT') {
+          return reject('该单据已被处理')
+        }
+        const now = new Date().toISOString()
+        let applied = false
+        set((state) => {
+          const current = findApply(state.applies, applyId)
+          if (!current || (current.status !== 'DRAFT' && current.status !== 'NEED_SUPPLEMENT')) {
+            return state
+          }
+          const still = assertOperator(operator, 'enterprise', current)
+          if (!still.ok) return state
+          applied = true
+          return {
+            ...state,
+            applies: state.applies.map((item) =>
+              item.applyId === applyId ? { ...item, ...patch, updatedAt: now } : item,
+            ),
+            events: [
+              ...state.events,
+              makeEvent(applyId, operator.userId, STAGE.APPLY, ACTION.SAVE, '', now),
+            ],
+          }
+        })
+        if (!applied) return reject('该单据已被处理')
+        return ok()
+      },
+
       submit: (applyId, operator) => {
         const apply = findApply(get().applies, applyId)
         if (!apply) return reject('单据不存在')
@@ -271,7 +309,7 @@ export const useAppStore = create<AppState>()(
             ...state,
             applies: state.applies.map((item) =>
               item.applyId === applyId
-                ? { ...item, status: 'BANK_REVIEWING', updatedAt: now }
+                ? { ...item, status: 'BANK_REVIEWING', everPushedToBank: true, updatedAt: now }
                 : item,
             ),
             events: [
@@ -626,6 +664,13 @@ export const useAppStore = create<AppState>()(
         return ok()
       },
     }),
-    { name: 'gz_app' },
+    {
+      name: 'gz_app',
+      version: 1,
+      migrate: (persisted: any, version: number) => {
+        if (version !== 1) return undefined   // 丢弃旧结构，回落种子数据
+        return persisted
+      },
+    },
   ),
 )
