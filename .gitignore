@@ -1,0 +1,16 @@
+# 依赖（可 npm install 重建）
+node_modules/
+
+# 构建产物（可 npm run build 重建）
+dist/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 环境变量与密钥
+.env
+.env.local
+*.local

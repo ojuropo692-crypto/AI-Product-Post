@@ -1,0 +1,71 @@
+图表（共计12张）：企业表 enterprise、用户表 sys_user、联系人表 ent_contact、报表 ent_report、申请表 guarantee_apply、事件表 apply_event、担保单 guarantee_order、贷款记录 loan_record、用户角色表 user_role、角色表 role、角色授权表 role_permission、权限表 permission
+
+图表中的字段（仅列出重要字段，标明主键、外键）:
+1.企业表 enterprise
+字段1_企业ID（PK）
+字段2_企业名
+
+2.用户表 sys_user
+字段1_用户ID（PK）
+字段2_企业ID（FK）
+字段3_用户类型
+
+3.联系人表 ent_contact
+字段1_联系人ID（PK）
+字段2_企业ID（FK）
+字段3_联系人类型
+
+4.报表 ent_report
+字段1_报表ID（PK）
+字段2_企业ID（FK）
+字段3_报表版本
+
+5.申请表 guarantee_apply
+字段1_申请ID（PK）
+字段2_企业ID（FK）
+字段3_状态
+字段4_版本
+
+6.事件表 apply_event
+字段1_事件ID（PK）
+字段2_申请ID（FK）
+字段3_操作者ID（FK）
+字段4_环节
+字段5_动作
+字段6_意见
+字段7_时间
+
+7.担保单 guarantee_order
+字段1_担保单ID（PK）
+字段2_申请ID（FK）
+字段3_状态
+字段4_时间
+
+8.贷款记录 loan_record
+字段1_登记ID（PK）
+字段2_担保单ID（FK）
+
+9.用户角色表 user_role
+字段1_用户ID（PK）（FK）
+字段2_角色ID（PK）（FK）
+字段3_批准人
+字段4_生效日
+字段5_失效日
+字段6_上次复核
+字段7_复核人
+字段8_状态
+
+10.角色表 role
+字段1_角色ID（PK）
+字段2_角色名
+字段3_适用类型
+
+11.角色授权表 role_permission
+字段1_角色ID（PK）（FK）
+字段2_权限ID（PK）（FK）
+
+12.权限表 permission
+字段1_权限ID（PK）
+字段2_权限名
+字段3_对应环节
+字段4_所属模块
