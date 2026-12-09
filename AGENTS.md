@@ -1,10 +1,10 @@
-\# 担保线上无纸化业务系统 · 前端交互原型
+# 担保线上无纸化业务系统 · 前端交互原型
 
 <!-- v0.2 / 2026-12-08 -->
 
 
 
-\## 0. 我是谁，你怎么回我
+## 0. 我是谁，你怎么回我
 
 我不会写代码。我是业务与方向的决策者，你是实现者。
 
@@ -26,7 +26,7 @@
 
 
 
-\## 1. 技术栈（已定，不要替换）
+## 1. 技术栈（已定，不要替换）
 
 Vite + React 18 + TypeScript + Tailwind CSS
 
@@ -38,7 +38,7 @@ Vite + React 18 + TypeScript + Tailwind CSS
 
 
 
-\## 2. 领域事实（代码里读不出来，只能从这读）
+## 2. 领域事实（代码里读不出来，只能从这读）
 资产总索引：docs/00-index.md（每份文件是什么、覆盖 PRD 哪一节、原型图映射）
 
 
@@ -77,32 +77,36 @@ role_permission / permission 属二期，本期不建模、不实现（角色级
 01-05 共 5 个页面。01-05 是页面编号，不是文件张数。
 
 
-\## 3. 代码纪律（防呆与状态不许散落）
+## 3. 代码纪律（防呆与状态不许散落）
 
-\- 状态 → 文案/颜色：只在 components/StatusTag.tsx
+- 状态 → 文案/颜色：只在 components/StatusTag.tsx
 
-\- 业务校验（金额上限、理由必填、可见性、单笔在途限制）：只在 lib/rules.ts，
+- 业务校验（金额上限、理由必填、可见性、单笔在途限制）：只在 lib/rules.ts，
 
   纯函数，不 import React
 
-\- 状态迁移：只在 store/useAppStore.ts 的 action 里发生。页面与组件只做「显示 +
+- 状态迁移：只在 store/useAppStore.ts 的 action 里发生。页面与组件只做「显示 +
 
   调 action」两件事，不许自己改业务字段、不许自己算状态
 
-\- 类型定义：只在 types/index.ts，字段名对齐 docs/main_field.txt
+- 类型定义：只在 types/index.ts，字段名对齐 docs/main_field.txt
 
-\- 列表页不存数据，一律从 store 派生（filter），不许复制一份列表
+- 列表页不存数据，一律从 store 派生（filter），不许复制一份列表
 
-\- 防连点要做两层：按钮点击后禁用 2 秒（组件层）+ store 里校验幂等（数据层）。
+- 防连点要做两层：按钮点击后禁用 2 秒（组件层）+ store 里校验幂等（数据层）。
 
   只做一层不算完成
 
-\-「已开单待贷款」的超时天数用常量 ISSUED_TIMEOUT_DAYS 表示（具体天数待业务
+-「已开单待贷款」的超时天数用常量 ISSUED_TIMEOUT_DAYS 表示（具体天数待业务
 
   确认）。禁止在代码任何位置写死数字。
 
+- 金额一律 number，单位万元；时间一律 string（ISO 8601）
+- CLOSED 用 closedResult 区分 'done' | 'terminated'；终止必存
+  closedReason / closedBy / closedAt
+- SysUser.enterpriseId 仅企业用户有值，担保方/银行用户为 undefined
 
-\## 4. 边界（本期明确不做）
+## 4. 边界（本期明确不做）
 
 不做：登录与密码修改、真实接口、并发处理、微信手机端（功能 6-9）、
 
@@ -118,7 +122,7 @@ role_permission / permission 属二期，本期不建模、不实现（角色级
 
 
 
-\## 5. 验收与止损
+## 5. 验收与止损
 
 每完成一个模块，主动给我一份验收清单：3-5 条「点哪里 → 应该看到什么」。
 
