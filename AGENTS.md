@@ -106,6 +106,15 @@ role_permission / permission 属二期，本期不建模、不实现（角色级
   closedReason / closedBy / closedAt
 - SysUser.enterpriseId 仅企业用户有值，担保方/银行用户为 undefined
 
+- 改完代码后，先把 Cursor 面板里的「Keep All」确认掉，
+  再用 Select-String / npx tsc 贴出验证输出。未确认的改动不算完成。
+
+- 阶段名、动作名只许用 lib/rules.ts 的 STAGE / ACTION，禁止裸字符串
+
+- 当前操作者只用 lib/currentUser.ts 的 MOCK_USERS，不做登录/token/持久化，不写进 store
+
+- Tailwind 钉死 v3（tailwindcss@^3），禁止 v4 写法（@import "tailwindcss" / @tailwindcss/vite）
+
 ## 4. 边界（本期明确不做）
 
 不做：登录与密码修改、真实接口、并发处理、微信手机端（功能 6-9）、
@@ -131,4 +140,6 @@ role_permission / permission 属二期，本期不建模、不实现（角色级
 我让你回滚时，直接回到上一个 commit 的实现，不要在别处保留半成品。
 
 改完一个模块，顺手告诉我「这条改动里有哪条规则应该补进 AGENTS.md」。
+
+单次改动不超过 3 个文件、且不超过 3 处修改。
 
