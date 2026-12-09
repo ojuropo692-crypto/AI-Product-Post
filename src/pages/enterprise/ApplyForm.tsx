@@ -1,12 +1,57 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import ReasonDialog from '../../components/ReasonDialog'
+import { MOCK_USERS } from '../../lib/currentUser'
+import { MIN_REASON_LENGTH } from '../../lib/rules'
+import { useAppStore } from '../../store/useAppStore'
 
 export default function ApplyForm() {
+  const me = MOCK_USERS.enterprise
   const [contactName, setContactName] = useState('')
   const [amount, setAmount] = useState<number | ''>('')
   const [purpose, setPurpose] = useState('')
   const [termMonths, setTermMonths] = useState<number | ''>('')
   // 下标 0 是营业执照，下标 1 是财务报表。只存文件名。
   const [attachments, setAttachments] = useState<string[]>(['', ''])
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [reasonOpen, setReasonOpen] = useState(false)
+  const submitTimer = useRef<number | undefined>(undefined)
+
+  const applies = useAppStore((state) => state.applies)
+  const updateDraft = useAppStore((state) => state.updateDraft)
+  const submit = useAppStore((state) => state.submit)
+  const createApply = useAppStore((state) => state.createApply)
+  const withdraw = useAppStore((state) => state.withdraw)
+
+  const openApply = applies.find(
+    (apply) =>
+      apply.enterpriseId === me.enterpriseId &&
+      apply.status !== 'CLOSED' &&
+      apply.status !== 'WITHDRAWN',
+  )
+
+  useEffect(() => {
+    const current = useAppStore.getState().applies.find(
+      (apply) =>
+        apply.enterpriseId === me.enterpriseId &&
+        apply.status !== 'CLOSED' &&
+        apply.status !== 'WITHDRAWN',
+    )
+    if (!current) {
+      const result = createApply(me)
+      if (!result.ok) setError(result.message ?? '')
+      return
+    }
+    setContactName(current.contactName ?? '')
+    setAmount(typeof current.amount === 'number' ? current.amount : '')
+    setPurpose(current.purpose ?? '')
+    setTermMonths(typeof current.termMonths === 'number' ? current.termMonths : '')
+    setAttachments([current.attachments?.[0] ?? '', current.attachments?.[1] ?? ''])
+  }, [createApply, me, openApply?.applyId, openApply?.updatedAt])
+
+  useEffect(() => {
+    return () => window.clearTimeout(submitTimer.current)
+  }, [])
 
   function setAttachment(index: 0 | 1, fileName: string) {
     setAttachments((current) => {
@@ -20,7 +65,42 @@ export default function ApplyForm() {
     return value === '' ? '' : Number(value)
   }
 
-  const form = { contactName, amount, purpose, termMonths, attachments }
+  function draftPatch() {
+    return {
+      contactName,
+      amount: typeof amount === 'number' ? amount : 0,
+      purpose,
+      termMonths: typeof termMonths === 'number' ? termMonths : 0,
+      attachments,
+    }
+  }
+
+  function onSave() {
+    if (!openApply) return
+    const result = updateDraft(openApply.applyId, me, draftPatch())
+    setError(result.ok ? '' : (result.message ?? ''))
+  }
+
+  function onSubmit() {
+    if (!openApply || submitting) return
+    setSubmitting(true)
+    window.clearTimeout(submitTimer.current)
+    submitTimer.current = window.setTimeout(() => setSubmitting(false), 2000)
+    const saved = updateDraft(openApply.applyId, me, draftPatch())
+    if (!saved.ok) {
+      setError(saved.message ?? '')
+      return
+    }
+    const result = submit(openApply.applyId, me)
+    setError(result.ok ? '' : (result.message ?? ''))
+  }
+
+  function onWithdraw(reason: string) {
+    setReasonOpen(false)
+    if (!openApply) return
+    const result = withdraw(openApply.applyId, me, reason)
+    setError(result.ok ? '' : (result.message ?? ''))
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -116,29 +196,41 @@ export default function ApplyForm() {
         </div>
       </section>
 
+      {error ? <p className="text-right text-sm text-red-600">{error}</p> : null}
+
       <div className="flex justify-end gap-3">
         <button
           type="button"
           className="rounded border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700"
-          onClick={() => console.log('保存草稿', form)}
+          onClick={onSave}
         >
           保存草稿
         </button>
         <button
           type="button"
-          className="rounded bg-blue-600 px-4 py-2 text-sm text-white"
-          onClick={() => console.log('提交', form)}
+          className="rounded bg-blue-600 px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={submitting}
+          onClick={onSubmit}
         >
           提交
         </button>
         <button
           type="button"
           className="rounded border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700"
-          onClick={() => console.log('撤回', form)}
+          onClick={() => setReasonOpen(true)}
         >
           撤回
         </button>
       </div>
+
+      <ReasonDialog
+        open={reasonOpen}
+        title="撤回"
+        placeholder="请填写撤回原因"
+        minLength={MIN_REASON_LENGTH}
+        onCancel={() => setReasonOpen(false)}
+        onConfirm={onWithdraw}
+      />
     </div>
   )
 }
