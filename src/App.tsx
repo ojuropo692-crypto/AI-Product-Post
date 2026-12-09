@@ -1,7 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import BankWorkbench from './pages/bank/Workbench'
-import EnterpriseWorkbench from './pages/enterprise/Workbench'
+import EnterpriseApplyForm from './pages/enterprise/ApplyForm'
 import GuarantorWorkbench from './pages/guarantor/Workbench'
 
 function App() {
@@ -10,7 +10,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Navigate to="/enterprise" replace />} />
-          <Route path="enterprise" element={<EnterpriseWorkbench />} />
+          <Route path="enterprise" element={<EnterpriseApplyForm />} />
           <Route path="guarantor" element={<GuarantorWorkbench />} />
           <Route path="bank" element={<BankWorkbench />} />
         </Route>
