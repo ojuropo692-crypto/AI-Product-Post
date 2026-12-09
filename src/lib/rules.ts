@@ -13,15 +13,30 @@ export interface CheckResult {
 
 // PRD（六）2.5 R5：已开单待贷款的时限。具体天数业务未确认，15 只是占位。
 export const ISSUED_TIMEOUT_DAYS = 15
+export const MIN_REASON_LENGTH = 5
+
+export const STAGE = {
+  APPLY: '企业申请',
+  REVIEW: '初审',
+  BANK: '银行风控',
+  ISSUE: '开单',
+  LOAN: '放款登记',
+} as const
+
+export const ACTION = {
+  SAVE: '保存',
+  SUBMIT: '提交',
+  RESUBMIT: '重新提交',
+  PASS: '通过',
+  REJECT: '驳回',
+  RETURN: '退回',
+  WITHDRAW: '撤回',
+  ISSUE: '开具担保单',
+  TERMINATE: '终止',
+  LOAN: '登记放款',
+} as const
 
 const BANK_VISIBLE: ApplyStatus[] = [
-  'BANK_REVIEWING',
-  'PENDING_ISSUE',
-  'ISSUED_PENDING_LOAN',
-  'CLOSED',
-]
-
-const AFTER_BANK: ApplyStatus[] = [
   'BANK_REVIEWING',
   'PENDING_ISSUE',
   'ISSUED_PENDING_LOAN',
@@ -38,8 +53,8 @@ export function validateSubmit(apply: GuaranteeApply): CheckResult {
 
 // PRD（六）2.3 R3：驳回、退回、撤回、终止的意见必填。PRD 未写死字数，本期最低 5 个字。
 export function validateReason(reason: string): CheckResult {
-  if (reason.trim().length < 5) {
-    return { ok: false, message: '理由至少 5 个字' }
+  if (reason.trim().length < MIN_REASON_LENGTH) {
+    return { ok: false, message: `理由至少 ${MIN_REASON_LENGTH} 个字` }
   }
   return { ok: true }
 }
@@ -101,8 +116,8 @@ export function guarantorOpinionSubmitted(events: ApplyEvent[], applyId: string)
     .filter((event) => event.applyId === applyId)
     .sort((a, b) => (a.time < b.time ? 1 : a.time > b.time ? -1 : 0))
   for (const event of mine) {
-    if (event.action === '提交' || event.action === '重新提交') return false
-    if (event.stage === '初审' && (event.action === '通过' || event.action === '驳回')) {
+    if (event.action === ACTION.SUBMIT || event.action === ACTION.RESUBMIT) return false
+    if (event.stage === STAGE.REVIEW && (event.action === ACTION.PASS || event.action === ACTION.REJECT)) {
       return true
     }
   }
@@ -121,7 +136,7 @@ export function canWithdraw(
     }
     return { ok: true }
   }
-  if (AFTER_BANK.includes(apply.status)) {
+  if (BANK_VISIBLE.includes(apply.status)) {
     return {
       ok: false,
       message: '已进入银行风控环节，如需中止请联系担保方申请终止',
