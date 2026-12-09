@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { MOCK_USERS } from '../lib/currentUser'
 import type { Role } from '../types'
 
 const NAV: { role: Role; label: string; to: string }[] = [
@@ -8,11 +9,18 @@ const NAV: { role: Role; label: string; to: string }[] = [
 ]
 
 export default function Layout() {
+  const { pathname } = useLocation()
+  const role = (pathname.split('/')[1] || 'enterprise') as Role
+  const me = MOCK_USERS[role]
+
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="fixed inset-x-0 top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-6">
         <div className="text-lg font-bold text-blue-600">担保业务系统</div>
         <nav className="flex gap-2">
+          <span className="text-sm text-gray-500">
+            当前操作者：{me.userId}
+          </span>
           {NAV.map((item) => (
             <NavLink
               key={item.role}
