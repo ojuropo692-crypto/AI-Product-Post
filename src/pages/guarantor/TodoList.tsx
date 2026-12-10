@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import StatusTag from '../../components/StatusTag'
 import { MOCK_USERS } from '../../lib/currentUser'
@@ -11,20 +12,45 @@ function amountText(amount: number | null | undefined): string {
 export default function TodoList() {
   const navigate = useNavigate()
   const me = MOCK_USERS.guarantor
+  const [scope, setScope] = useState<'todo' | 'all'>('todo')
   const applies = useAppStore((state) => state.applies)
-  const todos = applies.filter(
-    (apply) =>
-      me.userType === 'guarantor' &&
-      (apply.status === 'PENDING_GUARANTOR' ||
+  const todos = applies.filter((apply) => {
+    if (me.userType !== 'guarantor') return false
+    if (scope === 'todo') {
+      return (
+        apply.status === 'PENDING_GUARANTOR' ||
         apply.status === 'PENDING_ISSUE' ||
-        apply.status === 'ISSUED_PENDING_LOAN'),
-  )
+        apply.status === 'ISSUED_PENDING_LOAN'
+      )
+    }
+    return apply.status !== 'DRAFT'
+  })
 
   return (
     <div className="mx-auto max-w-6xl rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-bold text-slate-900">担保端待办</h1>
+      <h1 className="text-xl font-bold text-slate-900">担保端单据</h1>
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          className={`rounded px-3 py-1.5 text-sm ${
+            scope === 'todo' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
+          }`}
+          onClick={() => setScope('todo')}
+        >
+          待办
+        </button>
+        <button
+          type="button"
+          className={`rounded px-3 py-1.5 text-sm ${
+            scope === 'all' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
+          }`}
+          onClick={() => setScope('all')}
+        >
+          全部
+        </button>
+      </div>
       {todos.length === 0 ? (
-        <p className="mt-4 text-slate-500">暂无待办</p>
+        <p className="mt-4 text-slate-500">暂无单据</p>
       ) : (
         <table className="mt-4 w-full text-left text-sm">
           <thead className="border-b border-slate-200 text-slate-500">

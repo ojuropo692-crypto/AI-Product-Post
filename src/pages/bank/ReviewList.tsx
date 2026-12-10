@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import StatusTag from '../../components/StatusTag'
 import { MOCK_USERS } from '../../lib/currentUser'
@@ -11,17 +12,42 @@ function amountText(amount: number | null | undefined): string {
 export default function ReviewList() {
   const navigate = useNavigate()
   const me = MOCK_USERS.bank
+  const [scope, setScope] = useState<'todo' | 'all'>('todo')
   const applies = useAppStore((state) => state.applies)
-  // 对应 PRD（三）3.2 环节级隔离：进入「银行风控中」才进银行待办，离开该状态即从待办移出。
-  const todos = applies.filter(
-    (apply) => me.userType === 'bank' && apply.status === 'BANK_REVIEWING',
-  )
+  const todos = applies.filter((apply) => {
+    if (me.userType !== 'bank') return false
+    if (scope === 'todo') {
+      // 对应 PRD（三）3.2 环节级隔离：进入「银行风控中」才进银行待办，离开该状态即从待办移出。
+      return apply.status === 'BANK_REVIEWING'
+    }
+    return apply.everPushedToBank === true
+  })
 
   return (
     <div className="mx-auto max-w-6xl rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-bold text-slate-900">银行端待办</h1>
+      <h1 className="text-xl font-bold text-slate-900">银行端单据</h1>
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          className={`rounded px-3 py-1.5 text-sm ${
+            scope === 'todo' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
+          }`}
+          onClick={() => setScope('todo')}
+        >
+          待办
+        </button>
+        <button
+          type="button"
+          className={`rounded px-3 py-1.5 text-sm ${
+            scope === 'all' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
+          }`}
+          onClick={() => setScope('all')}
+        >
+          全部
+        </button>
+      </div>
       {todos.length === 0 ? (
-        <p className="mt-4 text-slate-500">暂无待办</p>
+        <p className="mt-4 text-slate-500">暂无单据</p>
       ) : (
         <table className="mt-4 w-full text-left text-sm">
           <thead className="border-b border-slate-200 text-slate-500">
