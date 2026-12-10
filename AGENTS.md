@@ -117,6 +117,12 @@ role_permission / permission 属二期，本期不建模、不实现（角色级
 
 - 企业名称本期无主数据表，界面上显示「—」，禁止编造企业名
 
+- 类型检查一律用 npx tsc -b --force（根 tsconfig.json 是解决方案文件，
+  --noEmit 不检查任何源文件，会假性通过）
+
+- 改 GuaranteeApply 等持久化类型后，必须同时升 persist 的 version 并在 migrate 中丢弃
+  旧结构；验证方式是清 localStorage('gz_app') 后刷新看数据是否为新种子
+
 ## 4. 边界（本期明确不做）
 
 不做：登录与密码修改、真实接口、并发处理、微信手机端（功能 6-9）、
