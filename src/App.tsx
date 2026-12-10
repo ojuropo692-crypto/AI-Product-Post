@@ -1,6 +1,6 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
-import BankWorkbench from './pages/bank/Workbench'
+import BankReviewList from './pages/bank/ReviewList'
 import EnterpriseApplyForm from './pages/enterprise/ApplyForm'
 import GuarantorTodoList from './pages/guarantor/TodoList'
 
@@ -12,7 +12,7 @@ function App() {
           <Route index element={<Navigate to="/enterprise" replace />} />
           <Route path="enterprise" element={<EnterpriseApplyForm />} />
           <Route path="guarantor" element={<GuarantorTodoList />} />
-          <Route path="bank" element={<BankWorkbench />} />
+          <Route path="bank" element={<BankReviewList />} />
         </Route>
       </Routes>
     </HashRouter>
