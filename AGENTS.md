@@ -28,7 +28,7 @@
 
 ## 1. 技术栈（已定，不要替换）
 
-Vite + React 18 + TypeScript + Tailwind CSS
+Vite + React 18 + TypeScript + Tailwind CSS v3（钉死 v3，不升级 v4）
 
 路由：React Router，必须用 HashRouter（要部署到 GitHub Pages）
 
@@ -114,6 +114,8 @@ role_permission / permission 属二期，本期不建模、不实现（角色级
 - 当前操作者只用 lib/currentUser.ts 的 MOCK_USERS，不做登录/token/持久化，不写进 store
 
 - Tailwind 钉死 v3（tailwindcss@^3），禁止 v4 写法（@import "tailwindcss" / @tailwindcss/vite）
+
+- 企业名称本期无主数据表，界面上显示「—」，禁止编造企业名
 
 ## 4. 边界（本期明确不做）
 
