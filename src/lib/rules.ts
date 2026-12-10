@@ -43,9 +43,17 @@ const BANK_VISIBLE: ApplyStatus[] = [
   'CLOSED',
 ]
 
-// PRD（五）1.3.2、流转表第 1/5 条：企业与联系人、金额/用途/期限、执照与报表齐全才可提交。这些字段还没进 GuaranteeApply，当前只校验企业ID非空。
+// PRD（五）1.3.2、流转表第 1/5 条：企业与联系人、金额/用途/期限、执照与报表齐全才可提交。
 export function validateSubmit(apply: GuaranteeApply): CheckResult {
-  if (!apply.enterpriseId.trim()) {
+  const attachments = apply.attachments ?? []
+  if (
+    !apply.enterpriseId.trim() ||
+    !apply.contactName.trim() ||
+    !(apply.amount > 0) ||
+    !apply.purpose.trim() ||
+    !(apply.termMonths > 0) ||
+    attachments.length < 2
+  ) {
     return { ok: false, message: '必填项不齐全' }
   }
   return { ok: true }

@@ -1,8 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import {
-  ACTION,
-  STAGE,
   assertOperator,
   canWithdraw,
   guarantorOpinionSubmitted,
@@ -249,10 +247,6 @@ export const useAppStore = create<AppState>()(
             applies: state.applies.map((item) =>
               item.applyId === applyId ? { ...item, updatedAt: now } : item,
             ),
-            events: [
-              ...state.events,
-              makeEvent(applyId, operator.userId, '企业申请', '保存', '', now),
-            ],
           }
         })
         if (!applied) return reject('该单据已被处理')
@@ -282,10 +276,6 @@ export const useAppStore = create<AppState>()(
             applies: state.applies.map((item) =>
               item.applyId === applyId ? { ...item, ...patch, updatedAt: now } : item,
             ),
-            events: [
-              ...state.events,
-              makeEvent(applyId, operator.userId, STAGE.APPLY, ACTION.SAVE, '', now),
-            ],
           }
         })
         if (!applied) return reject('该单据已被处理')
