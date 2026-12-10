@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
+import Timeline from '../components/Timeline'
 import ReasonDialog from '../components/ReasonDialog'
 import StatusTag from '../components/StatusTag'
 import { MOCK_USERS } from '../lib/currentUser'
@@ -28,11 +29,6 @@ function amountText(amount: number | null | undefined): string {
 function termText(months: number | null | undefined): string {
   if (months == null) return '—'
   return `${months} 个月`
-}
-
-function formatTime(time: string | null | undefined): string {
-  if (!time) return '—'
-  return new Date(time).toLocaleString('zh-CN')
 }
 
 function asAmount(value: number | ''): number {
@@ -427,23 +423,7 @@ export default function ApplyDetail() {
         )}
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-bold text-slate-900">流转记录</h2>
-        {records.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-900">—</p>
-        ) : (
-          <ul className="mt-4 space-y-3 text-sm">
-            {records.map((event) => (
-              <li key={event.eventId} className="border-b border-slate-100 pb-3">
-                <div className="text-slate-900">
-                  {show(event.stage)} / {show(event.action)} / {show(event.operatorId)} /{' '}
-                  {show(event.opinion)} / {formatTime(event.time)}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <Timeline events={records} />
 
       <div id="actions">
         <DetailActions key={visible.applyId} apply={visible} me={me} />
