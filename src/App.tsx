@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import BankReviewList from './pages/bank/ReviewList'
 import EnterpriseApplyForm from './pages/enterprise/ApplyForm'
 import GuarantorTodoList from './pages/guarantor/TodoList'
+import ApplyDetail from './pages/ApplyDetail'
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
           <Route path="enterprise" element={<EnterpriseApplyForm />} />
           <Route path="guarantor" element={<GuarantorTodoList />} />
           <Route path="bank" element={<BankReviewList />} />
+          <Route path=":role/apply/:id" element={<ApplyDetail />} />
         </Route>
       </Routes>
     </HashRouter>

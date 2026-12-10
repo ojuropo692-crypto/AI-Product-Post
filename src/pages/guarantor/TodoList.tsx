@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import StatusTag from '../../components/StatusTag'
 import { MOCK_USERS } from '../../lib/currentUser'
 import { useAppStore } from '../../store/useAppStore'
@@ -8,6 +9,7 @@ function amountText(amount: number | null | undefined): string {
 }
 
 export default function TodoList() {
+  const navigate = useNavigate()
   const me = MOCK_USERS.guarantor
   const applies = useAppStore((state) => state.applies)
   const todos = applies.filter(
@@ -51,7 +53,7 @@ export default function TodoList() {
                   <button
                     type="button"
                     className="rounded border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700"
-                    onClick={() => console.log(apply.applyId)}
+                    onClick={() => navigate(`/guarantor/apply/${apply.applyId}`)}
                   >
                     查看
                   </button>

@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import StatusTag from '../../components/StatusTag'
 import { MOCK_USERS } from '../../lib/currentUser'
 import { useAppStore } from '../../store/useAppStore'
@@ -8,6 +9,7 @@ function amountText(amount: number | null | undefined): string {
 }
 
 export default function ReviewList() {
+  const navigate = useNavigate()
   const me = MOCK_USERS.bank
   const applies = useAppStore((state) => state.applies)
   // 对应 PRD（三）3.2 环节级隔离：进入「银行风控中」才进银行待办，离开该状态即从待办移出。
@@ -48,7 +50,7 @@ export default function ReviewList() {
                   <button
                     type="button"
                     className="rounded border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700"
-                    onClick={() => console.log(apply.applyId)}
+                    onClick={() => navigate(`/bank/apply/${apply.applyId}`)}
                   >
                     查看
                   </button>
