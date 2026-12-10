@@ -123,6 +123,8 @@ role_permission / permission 属二期，本期不建模、不实现（角色级
 - 改 GuaranteeApply 等持久化类型后，必须同时升 persist 的 version 并在 migrate 中丢弃
   旧结构；验证方式是清 localStorage('gz_app') 后刷新看数据是否为新种子
 
+  - 唯一允许的构建期依赖例外：gh-pages（仅部署用，不进产物）
+
 ## 4. 边界（本期明确不做）
 
 不做：登录与密码修改、真实接口、并发处理、微信手机端（功能 6-9）、

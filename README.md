@@ -1,75 +1,54 @@
-# React + TypeScript + Vite
+# 担保线上无纸化业务系统 · 前端交互原型
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+一个覆盖「企业端 / 担保端 / 银行端」三角色的担保业务交互原型，
+用 Vibe Coding 方式从 PRD 独立实现。
 
-Currently, two official plugins are available:
+**在线体验**：https://ojuropo692-crypto.github.io/AI-Product-Post/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 30 秒体验路径
+1. 点右上角「担保端」→ 待办列表有 2 条单据
+2. 点 `apply-pending`「查看」→ 填写意见 → 点「初审通过」
+3. 切到「银行端」→ 这张单出现了（环节级隔离生效）
+4. 银行「风控通过」→ 填额度 50 → 切回担保端 → 「开具担保单」
+5. **故意填 51（超过审批额度）→ 确认按钮变灰 + 红字拦截**
+6. 右上角「重置数据」可随时恢复初始状态
 
-## React Compiler
+## 范围裁剪
+PRD 功能清单共 26 项，本期实现 10 项（Must 8 + 可选 2）。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| 类别 | 数量 | 编号 | 理由 |
+|:--|:--|:--|:--|
+| Must 实现 | 8 | 1/4/5/14/15/16/21/22 | 主流程必需 |
+| 可选实现 | 2 | 12/13 | 时间余量降级为静态页 |
+| 形态冲突不做 | 10 | 2/3/6-11/19/20 | 原型不做真实登录，用顶栏角色切换替代；手机端平台不符 |
+| 二期不做 | 6 | 17/18/23-26 | 原文已标注二期 |
 
-## Expanding the ESLint configuration
+## 状态机（PRD 8 个状态，11 条迁移）
+草稿 → 待担保初审 → 银行风控中 → 已通过待开担保单 → 已开单待贷款 → 业务结束（完成/终止）
+分支：待补充资料（驳回）、已撤回
+完整迁移表见 `docs/state-machine.md`
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 架构：四个「单点真理」
+每类知识只有一个出处，避免「改一处崩三处」。
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+| 事实 | 唯一出处 | 好处 |
+|:--|:--|:--|
+| 状态→文案/颜色 | `components/StatusTag.tsx` | 加状态只改一处 |
+| 业务校验（金额上限、理由必填、可见性） | `lib/rules.ts`（纯函数，不 import React） | 表单/弹窗/列表共用，不会某处漏拦 |
+| 状态迁移 | `store/useAppStore.ts` 的 action | 非法迁移（草稿直接风控通过）被拒绝 |
+| 当前操作者 | **URL**（从 pathname 派生，不存 state） | 刷新不丢失，无双重真相 |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Vibe Coding 工作流
+不是「让 AI 写完就行」，而是建立了三道机制：
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+**① `AGENTS.md` 作为项目宪法**
+每次新对话自动加载：技术栈、领域事实、代码纪律、边界、验收标准。
+含 12 条踩坑后补的规则，例如：
+- `- 类型检查一律用 npx tsc -b --force`（`--noEmit` 在解决方案式 tsconfig 下会假性通过）
+- `- 单次改动不超过 3 个文件、且不超过 3 处修改`
 
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+**② 每次改动都用命令证明，不信"已完成"的说法**
+```powershell
+Select-String -Path src/... -Pattern "关键字"   # 文件里真的写进去了吗
+npx tsc -b --force                              # 类型真的通过了吗
+git status --short                              # 改动真的落盘了吗
