@@ -36,6 +36,18 @@ export default function Layout() {
               {item.label}
             </NavLink>
           ))}
+          <button
+            type="button"
+            className="rounded px-3 py-1.5 text-sm text-gray-500 hover:bg-slate-100"
+            onClick={() => {
+              if (window.confirm('确定重置演示数据？将恢复为初始状态')) {
+                localStorage.removeItem('gz_app')
+                location.reload()
+              }
+            }}
+          >
+            重置数据
+          </button>
         </nav>
       </header>
       <main className="px-6 pt-20">

@@ -123,6 +123,15 @@ const SEED_EVENTS: ApplyEvent[] = [
     time: '2026-12-02T02:00:00.000Z',
   },
   {
+    eventId: 'evt-issued-2b',
+    applyId: 'apply-issued',
+    operatorId: 'u-bank',
+    stage: '银行风控',
+    action: '通过',
+    opinion: '风控通过，额度 100 万元',
+    time: '2026-12-02T08:00:00.000Z',
+  },
+  {
     eventId: 'evt-issued-3',
     applyId: 'apply-issued',
     operatorId: 'u-gua',
