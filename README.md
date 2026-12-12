@@ -1,9 +1,22 @@
 # 担保线上无纸化业务系统 · 前端交互原型
 
 一个覆盖「企业端 / 担保端 / 银行端」三角色的担保业务交互原型，
-用 Vibe Coding 方式从 PRD 独立实现。
+基于完整 PRD 独立实现，含 8 个状态、11 条流转规则与四类防呆拦截。
 
 **在线体验**：https://ojuropo692-crypto.github.io/AI-Product-Post/
+
+![开单金额超额被拦截](docs/images/02-amount-blocked.png)
+
+> 开具担保单时输入 51 万（超过银行审批额度 50 万），确认按钮变灰 + 红字拦截。
+> 对应 PRD 风险 R1「担保金额被改大」的唯一防线。
+
+| 担保端待办 | 流转时间轴 |
+|:--|:--|
+| ![担保端待办列表](docs/images/01-guarantor-list.png) | ![流转时间轴](docs/images/03-timeline.png) |
+
+| 银行端环节级隔离 |
+|:--|
+| ![银行端待办为空](docs/images/04-bank-isolation.png) |
 
 ## 30 秒体验路径
 1. 点右上角「担保端」→ 待办列表有 2 条单据
