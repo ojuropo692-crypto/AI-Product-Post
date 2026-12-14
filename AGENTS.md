@@ -125,6 +125,9 @@ role_permission / permission 属二期，本期不建模、不实现（角色级
 
   - 唯一允许的构建期依赖例外：gh-pages（仅部署用，不进产物）
 
+- 部署基路径不写死在 vite.config.ts：base 默认 '/'（本地与 EdgeOne），
+  发 GitHub Pages 只用 npm run build:gh 或 npm run deploy，禁止手动改 base
+
 ## 4. 边界（本期明确不做）
 
 不做：登录与密码修改、真实接口、并发处理、微信手机端（功能 6-9）、
