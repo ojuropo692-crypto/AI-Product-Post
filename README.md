@@ -3,7 +3,8 @@
 一个覆盖「企业端 / 担保端 / 银行端」三角色的担保业务交互原型，
 基于完整 PRD 独立实现，含 8 个状态、11 条流转规则与四类防呆拦截。
 
-**在线体验**：https://ojuropo692-crypto.github.io/AI-Product-Post/
+**在线体验（国内直连）**：https://ai-product-post.ojuropo692.workers.dev
+**在线体验（GitHub Pages）**：https://ojuropo692-crypto.github.io/AI-Product-Post/
 
 ![开单金额超额被拦截](docs/images/02-amount-blocked.png)
 
